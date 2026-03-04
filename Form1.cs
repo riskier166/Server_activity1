@@ -107,7 +107,8 @@ namespace server
         }
         private void HandleMessages(object obj)
         {
-            write2TextboxFromSubprocess(richTextBox1, "New client"); // To notice a new client is in 
+            string client_name = "";
+            write2TextboxFromSubprocess(richTextBox1, "New Client"); // To notice a new client is in 
             // Cast object back to TcpClient
             TcpClient client = (TcpClient)obj;
             // Read data from the client
@@ -125,18 +126,21 @@ namespace server
                     int bytesRead = stream.Read(buffer, 0, buffer.Length);
                     if (bytesRead == 0) break; // content is empty, client disconnected
 
-                    string message = "From Server " + Encoding.UTF8.GetString(buffer, 0, bytesRead);
+                    string message = Encoding.UTF8.GetString(buffer, 0, bytesRead);
+                    string[] array = message.Split(",");
+                    write2TextboxFromSubprocess(richTextBox1, $"Client {array[0]} just arrived. \n And is interested in {array[1]}"); // Print message to textbox
                     byte[] bytes2send = Encoding.UTF8.GetBytes(message);
                     foreach (TcpClient c in clients) // Send response to all clients
                     {
                         try
                         {
-                            NetworkStream stream2= c.GetStream();
+                            NetworkStream stream2 = c.GetStream();
                             stream2.Write(bytes2send);
                         }
+                        catch (Exception ex) { }
                     }
 
-                        stream.Write(bytes2send); // Send response back to client
+                    stream.Write(bytes2send); // Send response back to client
                 }
                 if (client != null && client.Connected)
                 {
@@ -163,6 +167,11 @@ namespace server
         {
             Thread listener = new Thread(ListenConnections); //subprocess 
             listener.Start();
+        }
+
+        private void richTextBox1_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }
