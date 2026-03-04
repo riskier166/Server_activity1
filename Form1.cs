@@ -127,8 +127,16 @@ namespace server
 
                     string message = "From Server " + Encoding.UTF8.GetString(buffer, 0, bytesRead);
                     byte[] bytes2send = Encoding.UTF8.GetBytes(message);
+                    foreach (TcpClient c in clients) // Send response to all clients
+                    {
+                        try
+                        {
+                            NetworkStream stream2= c.GetStream();
+                            stream2.Write(bytes2send);
+                        }
+                    }
 
-                    stream.Write(bytes2send); // Send response back to client
+                        stream.Write(bytes2send); // Send response back to client
                 }
                 if (client != null && client.Connected)
                 {
